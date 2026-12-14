@@ -1,4 +1,6 @@
 
+#![allow(unused)]
+
 use std::num::ParseIntError;
 
 use crate::util;
