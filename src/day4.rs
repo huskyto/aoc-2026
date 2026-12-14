@@ -4,6 +4,8 @@
 use crate::util;
 
 
+const VARS: [char; 6] = ['r', 'o', 'y', 'g', 'b', 'v'];
+
 pub fn run() -> Result<(), String> {
     println!("Part 1: ");
     part1().map_err(|e| format!("Part1 failed: {e}"))?;
@@ -29,12 +31,9 @@ fn part2() -> Result<(), String> {
     let data = data();
 
     let glued_data = data.concat();
-    // let start = std::time::Instant::now();
     let res = shortest_matches(&[glued_data]);
-    // let nanos = start.elapsed().as_nanos();
 
     // println!("Res: {:#?}", res);
-    // println!("Nanos: {nanos}");
 
     let total = res.iter().map(|m| m.len()).sum::<usize>();
     println!("  Total: {total}");
@@ -61,10 +60,8 @@ fn shortest_matches(data: &[String]) -> Vec<String> {
     res
 }
 
-const VARS: [char; 6] = ['r', 'o', 'y', 'g', 'b', 'v'];
-
 fn match_with_variations(raw_matcher: &[char], line: &[char]) -> Option<String> {
-    let mut collapsed = collapse(raw_matcher, line)?;
+    let collapsed = collapse(raw_matcher, line)?;
 
     let replaced: Vec<char> = collapsed.iter()
             .map(|&c| if c == '?' { 'r' } else { c })
@@ -76,90 +73,19 @@ fn match_with_variations(raw_matcher: &[char], line: &[char]) -> Option<String> 
     else {
         None
     }
-    // let pos_op = collapsed.iter().position(|&x| x == '?');
-    // if let Some(pos) = pos_op {
-    //     let mut matcher_cp = collapsed.to_vec();
-    //     for v in VARS {
-    //         matcher_cp[pos] = v;
-    //         if let Some(matched) = match_with_variations(&matcher_cp, line) {
-    //             return Some(matched);
-    //         }
-    //     }
-
-    //     None
-    // }
-    // else {
-    //     if does_match(&collapsed, line) {
-    //         Some(collapsed.iter().collect())
-    //     }
-    //     else {
-    //         None
-    //     }
-    // }
 }
 
-// fn match_with_variations(raw_matcher: &mut [char], line: &[char]) -> Option<String> {
-//     if !match_so_far(raw_matcher, line) { return None }
-
-//     let pos_op = raw_matcher.iter().position(|&x| x == '?');
-//     if let Some(pos) = pos_op {
-//         // let mut matcher_cp = raw_matcher.to_vec();
-//         for v in VARS {
-//             raw_matcher[pos] = v;
-//             if let Some(matched) = match_with_variations(raw_matcher, line) {
-//                 return Some(matched);
-//             }
-//         }
-
-//         raw_matcher[pos] = '?';
-//         None
-//     }
-//     else {
-//         if does_match(raw_matcher, line) {
-//             Some(raw_matcher.iter().collect())
-//         }
-//         else {
-//             None
-//         }
-//     }
-// }
-
-// fn match_with_variations(raw_matcher: &[char], line: &[char]) -> Option<String> {
-//     if !match_so_far(raw_matcher, line) { return None }
-
-//     let pos_op = raw_matcher.iter().position(|&x| x == '?');
-//     if let Some(pos) = pos_op {
-//         let mut matcher_cp = raw_matcher.to_vec();
-//         for v in VARS {
-//             matcher_cp[pos] = v;
-//             if let Some(matched) = match_with_variations(&matcher_cp, line) {
-//                 return Some(matched);
-//             }
-//         }
-
-//         None
-//     }
-//     else {
-//         if does_match(raw_matcher, line) {
-//             Some(raw_matcher.iter().collect())
-//         }
-//         else {
-//             None
-//         }
-//     }
-// }
-
 fn does_match(matcher: &[char], line: &[char]) -> bool {
-    let mut iters = line.len() / matcher.len() + 1;
+    let iters = line.len() / matcher.len() + 1;
 
     for it in 0..iters {
         let delta = it * matcher.len();
-        for ci in 0..matcher.len() {
+        for (ci, &match_c) in matcher.iter().enumerate() {
             let line_i = delta + ci;
             if line_i >= line.len() { break; }
             let lc = line[line_i];
             if lc == '?' { continue; }
-            if lc != matcher[ci] {
+            if lc != match_c {
                 return false;
             }
         }
@@ -168,43 +94,9 @@ fn does_match(matcher: &[char], line: &[char]) -> bool {
     true
 }
 
-// fn match_so_far(matcher: &[char], line: &[char]) -> bool {
-//     for ci in 0..matcher.len() {
-//         if matcher[ci] == '?' { return true };
-
-//         let line_i = ci;
-//         let lc = line[line_i];
-//         if lc == '?' { continue; }
-//         if lc != matcher[ci] {
-//             return false;
-//         }
-//     }
-
-//     true
-// }
-
-fn match_so_far(matcher: &[char], line: &[char]) -> bool {
-    let mut iters = line.len() / matcher.len();
-
-    for it in 0..iters {
-        let delta = it * matcher.len();
-        for ci in 0..matcher.len() {
-            if matcher[ci] == '?' { break; };
-
-            let line_i = delta + ci;
-            let lc = line[line_i];
-            if lc == '?' { continue; }
-            if lc != matcher[ci] {
-                return false;
-            }
-        }
-    }
-
-    true
-}
-
+#[allow(clippy::needless_range_loop)]
 fn collapse(raw_matcher: &[char], line: &[char]) -> Option<Vec<char>> {
-    let mut iters = line.len() / raw_matcher.len() + 1;
+    let iters = line.len() / raw_matcher.len() + 1;
     let mut res = raw_matcher.to_vec();
 
     for it in 0..iters {
